@@ -3,9 +3,10 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Archive, Bitcoin, Gem, LoaderCircle, Plus, Save, Trash2, TrendingUp, X } from "lucide-react";
 import { BottomSheet } from "@/components/bottom-sheet";
+import { MoneyCalculatorInput } from "@/components/money-calculator-input";
 import { SheetFormActions } from "@/components/sheet-form-actions";
 import type { AssetKind, ValuedPosition } from "@/features/portfolio/core";
-import { goldUnits, parseDecimal, parseVndAmount } from "@/features/portfolio/core";
+import { goldUnits, parseDecimal } from "@/features/portfolio/core";
 import { formatDong } from "@/features/portfolio/display";
 import { createPortfolioPosition, deletePortfolioPosition, editPortfolioAsset, updatePortfolioPosition } from "@/features/portfolio/actions";
 
@@ -16,12 +17,16 @@ const iconOf = {gold:Gem,stock:TrendingUp,crypto:Bitcoin};
 const field = "mt-1.5 min-h-12 w-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 text-sm font-semibold outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/15";
 const label = "block text-xs font-bold text-[var(--muted-foreground)]";
 const num = (value: number | string) => String(value).replace(".",",");
+// Keep the exact decimal supplied by PostgreSQL and hide trailing fractional zeros.
+// Never run an existing portfolio price through locale grouping before editing it.
+const initialMoney = (value: number | string | null | undefined) => String(value ?? "")
+  .replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
 
 export function PortfolioAssetSheet({open,onClose,asset,opening}:{open:boolean;onClose:()=>void;asset:ValuedPosition|null;opening?:OpeningTrade}) {
   const [kind,setKind] = useState<AssetKind>(asset?.kind??"gold");
   const [quantityInput,setQuantityInput] = useState(opening?num(opening.quantity):"");
-  const [buyInput,setBuyInput] = useState(opening?num(opening.unit_price):"");
-  const [feeInput,setFeeInput] = useState(opening?num(opening.fee):"0");
+  const [buyInput,setBuyInput] = useState(opening?initialMoney(opening.unit_price):"");
+  const [feeInput,setFeeInput] = useState(opening?initialMoney(opening.fee):"0");
   const isEdit = asset !== null;
   // useActionState works with the fixed footer portaled outside the DOM <form>.
   // useFormStatus in that footer cannot reliably see the parent form status.
@@ -41,8 +46,10 @@ export function PortfolioAssetSheet({open,onClose,asset,opening}:{open:boolean;o
       ? [{value:"vci",label:"Vietcap công khai"},{value:"ssi",label:"SSI · cần API Key"},{value:"manual",label:"Giá thủ công"}]
       : [{value:"binance",label:"Binance Spot"},{value:"manual",label:"Giá thủ công"}];
   const quantityPreview = parseDecimal(quantityInput,currentKind==="stock"?0:currentKind==="gold"?1:12);
-  const buyPreview = currentKind==="crypto" ? parseDecimal(buyInput,8) : parseVndAmount(buyInput,8);
-  const feePreview = currentKind==="crypto" ? parseDecimal(feeInput,8) : parseVndAmount(feeInput,8);
+  // MoneyCalculatorInput emits canonical decimals (dot = decimal separator).
+  // VND values are converted to comma decimals only when placed in FormData.
+  const buyPreview = parseDecimal(buyInput,8);
+  const feePreview = parseDecimal(feeInput,8);
 
   return <BottomSheet open={open} onClose={closeIfIdle} label={isEdit?`Sửa tài sản ${asset.name}`:"Thêm tài sản đầu tư"}
     panelClassName="mx-auto max-w-2xl sm:mb-4 sm:max-h-[calc(100dvh-36px)] sm:rounded-[26px]">
@@ -92,9 +99,9 @@ export function PortfolioAssetSheet({open,onClose,asset,opening}:{open:boolean;o
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div><label htmlFor="asset-buy" className={label}>Giá mua / {currentKind==="gold"?"chỉ":currentKind==="stock"?"cổ phiếu":"coin"} ({currentKind==="crypto"?"USDT":"VND"})</label>
-              <input id="asset-buy" name={isEdit?"initial_buy_price":"buy_price"} className={field} required inputMode="decimal" placeholder={currentKind==="crypto"?"120":"21.150"} value={buyInput} onChange={event=>setBuyInput(event.target.value)}/></div>
+              <MoneyCalculatorInput id="asset-buy" name={isEdit?"initial_buy_price":"buy_price"} value={buyInput} onValueChange={setBuyInput} decimalDigits={8} currencyCode={currentKind==="crypto"?"USDT":"₫"} submissionFormat={currentKind==="crypto"?"canonical":"vnd"} required placeholder={currentKind==="crypto"?"120":"21150"} className="mt-1.5"/></div>
             <div><label htmlFor="asset-fee" className={label}>Phí mua ({currentKind==="crypto"?"USDT":"VND"})</label>
-              <input id="asset-fee" name={isEdit?"initial_fee":"fee"} className={field} required inputMode="decimal" value={feeInput} onChange={event=>setFeeInput(event.target.value)}/></div>
+              <MoneyCalculatorInput id="asset-fee" name={isEdit?"initial_fee":"fee"} value={feeInput} onValueChange={setFeeInput} decimalDigits={8} currencyCode={currentKind==="crypto"?"USDT":"₫"} submissionFormat={currentKind==="crypto"?"canonical":"vnd"} required placeholder="0" className="mt-1.5"/></div>
           </div>
           <div className="rounded-xl bg-[var(--muted)] px-3 py-3 text-xs" role="status">Tổng giá vốn mua đầu:{" "}
             <strong className="inline-block whitespace-nowrap tabular-nums">{quantityPreview!==null&&buyPreview!==null&&feePreview!==null
@@ -112,7 +119,7 @@ export function PortfolioAssetSheet({open,onClose,asset,opening}:{open:boolean;o
               {assetProvider.map(p=><option key={p.value} value={p.value}>{p.label}</option>)}
             </select></div>}
             <div><label htmlFor="asset-manual" className={label}>Giá dự phòng ({currentKind==="gold"?"VND/chỉ":currentKind==="stock"?"VND/CP":"USDT/coin"})</label>
-              <input id="asset-manual" name="manual_price" inputMode="decimal" className={field} defaultValue={asset?.manual_price?num(asset.manual_price):""} placeholder="Để trống nếu chưa có"/></div>
+              <MoneyCalculatorInput id="asset-manual" name="manual_price" defaultValue={initialMoney(asset?.manual_price)} decimalDigits={8} currencyCode={currentKind==="crypto"?"USDT":"₫"} submissionFormat={currentKind==="crypto"?"canonical":"vnd"} allowEmpty placeholder="Để trống nếu chưa có" className="mt-1.5"/></div>
           </div>
           <p className="text-xs leading-5 text-[var(--muted-foreground)]">Giá thủ công chỉ dùng làm dự phòng khi nguồn thị trường chưa trả dữ liệu.</p>
         </section>

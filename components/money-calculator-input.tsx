@@ -100,6 +100,8 @@ function MoneyKeyButton({ children, onClick, className, ariaLabel }: {
 
 export function MoneyCalculatorInput({
   name,
+  id,
+  submissionFormat = "canonical",
   value,
   defaultValue = "",
   onValueChange,
@@ -112,6 +114,9 @@ export function MoneyCalculatorInput({
   allowNegative = false
 }: {
   name?: string;
+  id?: string;
+  /** For VND portfolio forms, encode fractional decimals with a comma for parseVndAmount. */
+  submissionFormat?: "canonical" | "vnd";
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -161,6 +166,7 @@ export function MoneyCalculatorInput({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const submittedValue = submissionFormat === "vnd" ? currentValue.replace(".", ",") : currentValue;
   const displayValue = useMemo(() => currentValue ? formatMoney(currentValue, decimalDigits) : "", [currentValue, decimalDigits]);
   const displayPlaceholder = useMemo(() => formatPlaceholder(placeholder, decimalDigits), [placeholder, decimalDigits]);
 
@@ -283,8 +289,8 @@ export function MoneyCalculatorInput({
     </BottomSheet>, document.body) : null;
 
   return <div className={cn("min-w-0 max-w-full", className)}>
-    {name && <input type="hidden" name={name} value={currentValue} required={required} />}
-    <button type="button" onClick={() => setOpen(true)} className="fin-input flex max-w-full items-center gap-3 overflow-hidden text-left" aria-expanded={open}>
+    {name && <input type="hidden" name={name} value={submittedValue} required={required} />}
+    <button id={id} type="button" onClick={() => setOpen(true)} className="fin-input flex max-w-full items-center gap-3 overflow-hidden text-left" aria-expanded={open}>
       <Calculator className="size-4 shrink-0 text-[var(--primary)]" />
       <span className={cn("min-w-0 flex-1 truncate text-base font-black tabular-nums", !displayValue && "font-normal text-[var(--muted-foreground)]")}>{displayValue || displayPlaceholder}</span>
       {currencyCode && <span className="shrink-0 text-[10px] font-black text-[var(--muted-foreground)]">{currencyCode}</span>}

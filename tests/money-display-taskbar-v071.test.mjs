@@ -9,7 +9,8 @@ test("money calculator groups visible thousands with dots and keeps decimal inpu
   assert.match(source, /groupedWhole = whole\.replace\([^\n]+, "\."\)/);
   assert.match(source, /fraction !== undefined \? `,\$\{fraction\}`/);
   assert.match(source, /label: decimalDigits > 0 \? "\." : "00"/);
-  assert.match(source, /value=\{currentValue\}/);
+  assert.match(source, /value=\{submittedValue\}/);
+  assert.match(source, /submissionFormat === "vnd" \? currentValue\.replace\("\.", ","\)/);
   assert.match(source, /displayValue \|\| displayPlaceholder/);
 });
 

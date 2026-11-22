@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { ArrowDown, ArrowUp, Bitcoin, CheckCircle2, ChevronDown, CircleAlert, Gem, History, Pencil, Plus, RefreshCw, Search, Trash2, TrendingUp, Wallet, X } from "lucide-react";
 import { BottomSheet } from "@/components/bottom-sheet";
+import { MoneyCalculatorInput } from "@/components/money-calculator-input";
 import { SheetFormActions } from "@/components/sheet-form-actions";
 import { PortfolioAssetSheet, type OpeningTrade, assetNames } from "@/components/portfolio-asset-sheet";
 import type { AssetKind, ValuedPosition } from "@/features/portfolio/core";
@@ -156,7 +157,7 @@ export function PortfolioDashboard({positions,fx,fxSource,manualFx,history,snaps
       <h2 className="text-base font-black">Công cụ danh mục</h2>
       <details className="mt-3 rounded-xl border border-[var(--border)] p-3"><summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold [&::-webkit-details-marker]:hidden"><span>Quy đổi USDT/VND · {fx?formatDong(fx,2):"Thiếu tỷ giá"}</span><ChevronDown className="size-4"/></summary>
         <p className="mt-3 text-xs leading-5 text-[var(--muted-foreground)]">Nguồn: {fxSource}. Nếu nguồn tự động không khả dụng, có thể nhập tỷ giá thủ công.</p>
-        <form action={savePortfolioFx} className="mt-3 flex flex-wrap items-end gap-2"><div className="min-w-[160px] flex-1"><label htmlFor="fin-usdt" className={label}>Tỷ giá 1 USDT (VND)</label><input id="fin-usdt" name="usdt_vnd" inputMode="decimal" defaultValue={manualFx??""} className={input} required placeholder="Ví dụ 26.000"/></div><Submit><RefreshCw className="size-4"/>Lưu tỷ giá</Submit></form>
+        <form action={savePortfolioFx} className="mt-3 flex flex-wrap items-end gap-2"><div className="min-w-[160px] flex-1"><label htmlFor="fin-usdt" className={label}>Tỷ giá 1 USDT (VND)</label><MoneyCalculatorInput id="fin-usdt" name="usdt_vnd" defaultValue={manualFx===null?"":String(manualFx)} decimalDigits={4} currencyCode="₫" submissionFormat="vnd" required placeholder="26000" className="mt-1.5"/></div><Submit><RefreshCw className="size-4"/>Lưu tỷ giá</Submit></form>
       </details>
       <details className="mt-2 rounded-xl border border-[var(--border)] p-3"><summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold [&::-webkit-details-marker]:hidden"><span>Biến động giá trị danh mục</span><ChevronDown className="size-4"/></summary>
         <form action={savePortfolioSnapshot} className="mt-3 flex flex-wrap items-center gap-2"><Submit><History className="size-4"/>Lưu thống kê hôm nay</Submit><span className="text-[11px] text-[var(--muted-foreground)]">Chỉ lưu khi tất cả tài sản đang giữ có giá hợp lệ.</span></form>
@@ -180,8 +181,8 @@ export function PortfolioDashboard({positions,fx,fxSource,manualFx,history,snaps
         <form id="portfolio-trade-form" action={portfolioTrade} className="space-y-4"><input type="hidden" name="position_id" value={selectedTrade.id}/>
           <div><label className={label} htmlFor="portfolio-side">Loại giao dịch</label><select id="portfolio-side" name="side" className={input}><option value="buy">Mua thêm</option><option value="sell">Bán bớt</option></select></div>
           <div><label className={label} htmlFor="portfolio-qty">Khối lượng ({selectedTrade.kind==="gold"?"chỉ":selectedTrade.kind==="stock"?"CP":selectedTrade.symbol})</label><input id="portfolio-qty" name="quantity" inputMode="decimal" required placeholder="Ví dụ 1" className={input}/></div>
-          <div><label className={label} htmlFor="portfolio-price">Giá / đơn vị ({selectedTrade.quote_currency})</label><input id="portfolio-price" name="unit_price" inputMode="decimal" required placeholder="Giá thực tế" className={input}/></div>
-          <div><label className={label} htmlFor="portfolio-fee">Phí giao dịch ({selectedTrade.quote_currency})</label><input id="portfolio-fee" name="fee" inputMode="decimal" required defaultValue="0" className={input}/></div>
+          <div><label className={label} htmlFor="portfolio-price">Giá / đơn vị ({selectedTrade.quote_currency})</label><MoneyCalculatorInput id="portfolio-price" name="unit_price" decimalDigits={8} currencyCode={selectedTrade.quote_currency==="VND"?"₫":"USDT"} submissionFormat={selectedTrade.quote_currency==="VND"?"vnd":"canonical"} required placeholder="Giá thực tế" className="mt-1.5"/></div>
+          <div><label className={label} htmlFor="portfolio-fee">Phí giao dịch ({selectedTrade.quote_currency})</label><MoneyCalculatorInput id="portfolio-fee" name="fee" defaultValue="0" decimalDigits={8} currencyCode={selectedTrade.quote_currency==="VND"?"₫":"USDT"} submissionFormat={selectedTrade.quote_currency==="VND"?"vnd":"canonical"} required placeholder="0" className="mt-1.5"/></div>
           <p className="rounded-xl bg-[var(--muted)] p-3 text-xs leading-5 text-[var(--muted-foreground)]">Mua thêm và bán bớt được lưu vào lịch sử để tính lại giá vốn bình quân.</p>
           <SheetFormActions className="w-full justify-end border-t border-[var(--border)] bg-[var(--card)] px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 sm:px-6"><button type="button" onClick={()=>setTradeEditor(null)} className={softButton}>Hủy</button><button type="submit" form="portfolio-trade-form" className={actionButton}><RefreshCw className="size-4"/>Ghi nhận giao dịch</button></SheetFormActions>
         </form>

@@ -1,3 +1,11 @@
+## V4.6.13 — Unified Money Entry UX (2026-11-22)
+
+- Chuẩn hóa 6 trường nhập tiền/tỷ giá của module Tài sản thành `MoneyCalculatorInput` của Finzaro: giá mua, phí mua, giá dự phòng, giá giao dịch, phí giao dịch, tỷ giá USDT/VND.
+- Hiển thị nhóm hàng nghìn bằng dấu chấm, phần thập phân bằng dấu phẩy, hỗ trợ nút máy tính, ký hiệu ₫ hoặc USDT sát với số tiền.
+- Với VND, chỉ khi gửi form mới đổi phần thập phân sang dấu phẩy để `parseVndAmount` không nhầm `1.250` thành 1.250 ₫ trong khi người dùng định nhập 1,25 ₫.
+- Với crypto, giữ giá/phí 8 chữ số phần thập phân; số lượng tài sản và lãi suất không đổi cơ chế nhập. Giá nhập từ cơ sở dữ liệu bỏ số 0 thập phân dư khi hiển thị nhưng không chỉnh sửa giá trị đã lưu.
+- Không thay schema/RPC; không có migration SQL mới. Giữ nguyên 9 module và các chức năng V4.6.12.
+
 ## V4.6.12 — Keyboard-Safe Forms & Family Fund Deletion (2026-11-21)
 
 - Fix iOS keyboard overlay on full-screen family/debt forms: responsive height bound to the actual VisualViewport; remove rigid 100dvh sizing, including on iPhone PWA.

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { createRequire } from "node:module";
 const read = (p) => readFileSync(join(import.meta.dirname, "..", p), "utf8");
 
-test("V4.6.12 fullscreen Fund and Debt modals follow visible viewport, not hardcoded 100dvh", () => {
+test("V4.6.13 fullscreen Fund and Debt modals follow visible viewport, not hardcoded 100dvh", () => {
   for (const file of ["components/family-savings-panel.tsx", "components/personal-debt-panel.tsx"]) {
     const src = read(file);
     assert.match(src, /fin-fullscreen-sheet/);
@@ -20,7 +20,7 @@ test("V4.6.12 fullscreen Fund and Debt modals follow visible viewport, not hardc
   assert.match(shared, /setTimeout\(syncViewport, 380\)/);
 });
 
-test("V4.6.12 global keyboard visibility works on inputs, textarea, selects and comboboxes", () => {
+test("V4.6.13 global keyboard visibility works on inputs, textarea, selects and comboboxes", () => {
   const shared = read("components/transaction-form-visibility.ts");
   const manager = read("components/keyboard-focus-manager.tsx");
   const layout = read("app/layout.tsx");
@@ -33,7 +33,7 @@ test("V4.6.12 global keyboard visibility works on inputs, textarea, selects and 
   assert.match(layout, /<KeyboardFocusManager/);
 });
 
-test("V4.6.12 fund removal requires explicit confirmation and signed-in owner", () => {
+test("V4.6.13 fund removal requires explicit confirmation and signed-in owner", () => {
   const ui = read("components/family-savings-panel.tsx");
   const action = read("features/accounts/family-fund-actions.ts");
   const sql = read("supabase/migrations/20261121220000_family_fund_delete_v4612.sql");
@@ -46,7 +46,7 @@ test("V4.6.12 fund removal requires explicit confirmation and signed-in owner", 
   assert.doesNotMatch(sql, /DELETE FROM public.transactions/);
 });
 
-test("V4.6.12 focus helper scrolls a covered field inside the modal, not the body", () => {
+test("V4.6.13 focus helper scrolls a covered field inside the modal, not the body", () => {
   const ts = createRequire(import.meta.url)("typescript");
   const source = read("components/transaction-form-visibility.ts");
   const js = ts.transpileModule(source, {
@@ -79,7 +79,7 @@ test("V4.6.12 focus helper scrolls a covered field inside the modal, not the bod
 });
 
 
-test("V4.6.12 focus helper also scrolls a normal page field above the phone keyboard", () => {
+test("V4.6.13 focus helper also scrolls a normal page field above the phone keyboard", () => {
   const ts = createRequire(import.meta.url)("typescript");
   const output = ts.transpileModule(read("components/transaction-form-visibility.ts"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
