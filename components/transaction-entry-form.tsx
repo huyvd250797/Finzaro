@@ -39,7 +39,9 @@ export function TransactionEntryForm({ type, accounts, categories, today, sugges
   const isTransfer = type === "transfer";
   const typeTone = type === "expense" ? "text-rose-500" : type === "income" ? "text-emerald-500" : "text-sky-500";
   // Use the latest actual choice as a default; do not auto-create or modify a transaction.
-  const lastUsed = useMemo(() => suggestions.find((item) => item.kind === "recent") ?? suggestions[0], [suggestions]);
+  const frequentSuggestions = useMemo(() => suggestions.filter((item) => item.kind === "frequent").slice(0, 3), [suggestions]);
+  const recentSuggestions = useMemo(() => suggestions.filter((item) => item.kind === "recent").slice(0, 10), [suggestions]);
+  const lastUsed = useMemo(() => recentSuggestions[0] ?? frequentSuggestions[0], [recentSuggestions, frequentSuggestions]);
   const activeIds = useMemo(() => new Set(accounts.map((account) => account.id)), [accounts]);
   const orderedCategories = useMemo(() => [...categories].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "vi")), [categories]);
   const initialFrom = lastUsed?.from_account_id && activeIds.has(lastUsed.from_account_id) ? lastUsed.from_account_id : accounts[0]?.id ?? "";
@@ -175,6 +177,22 @@ export function TransactionEntryForm({ type, accounts, categories, today, sugges
     setSelectedSuggestion(suggestion.id);
   }
 
+  function suggestionChip(suggestion: QuickTransactionSuggestion) {
+    return <button key={suggestion.id} type="button" onClick={() => applySuggestion(suggestion)}
+      aria-pressed={selectedSuggestion === suggestion.id}
+      title={suggestion.kind === "frequent" ? `${suggestion.title} · Đã dùng ${suggestion.usage_count} lần` : suggestion.title}
+      className={`fin-suggestion-chip min-w-[132px] max-w-[170px] shrink-0 snap-start ${selectedSuggestion === suggestion.id ? "is-selected" : ""}`}>
+      <span className="flex items-center gap-1.5 truncate text-xs font-semibold">
+        <span style={{ color: iconColorValue(suggestion.category_icon_color) }}>
+          {suggestion.category_icon_name ? <CategoryIcon name={suggestion.category_icon_name} className="size-4" /> : <ArrowLeftRight className="size-4" />}
+        </span>
+        <span className="truncate">{suggestion.title}</span>
+      </span>
+      <span className="mt-1 block truncate text-[11px] font-bold tabular-nums">{suggestion.amount_label}</span>
+      {suggestion.kind === "frequent" && <span className="mt-0.5 block text-[10px] text-[var(--muted-foreground)]">Đã dùng {suggestion.usage_count} lần</span>}
+    </button>;
+  }
+
   const priorityCategoryIds = useMemo(() => [...new Set([
     ...quickState.preference.recent_category_ids,
     ...[...suggestions].sort((a, b) => b.usage_count - a.usage_count).map((item) => item.category_id ?? "").filter(Boolean),
@@ -194,7 +212,14 @@ export function TransactionEntryForm({ type, accounts, categories, today, sugges
       <button type="button" data-instant-close aria-label="Đóng" className="fin-icon-button"><X className="size-4" /></button>
     </div>
     {accounts.length < (isTransfer ? 2 : 1) ? <div className="mt-5 rounded-xl border border-dashed border-[var(--border)] p-5 text-sm">{isTransfer ? "Cần ít nhất hai tài khoản hoạt động để chuyển tiền." : "Cần ít nhất một tài khoản hoạt động."} <Link href="/accounts?new=1" className="font-bold text-[var(--primary)]">Thêm tài khoản</Link></div> : <>
-      {suggestions.length > 0 && <div className="mt-3"><p className="mb-2 flex items-center gap-1 text-[11px] font-bold text-[var(--muted-foreground)]"><Sparkles className="size-3.5" /> Dùng lại giao dịch gần đây</p><div className="flex snap-x gap-2 overflow-x-auto pb-1.5">{suggestions.slice(0, 5).map((suggestion) => <button key={suggestion.id} type="button" onClick={() => applySuggestion(suggestion)} aria-pressed={selectedSuggestion === suggestion.id} className={`fin-suggestion-chip min-w-[132px] max-w-[170px] shrink-0 snap-start ${selectedSuggestion === suggestion.id ? "is-selected" : ""}`}><span className="flex items-center gap-1.5 truncate text-xs font-semibold"><span style={{ color: iconColorValue(suggestion.category_icon_color) }}>{suggestion.category_icon_name ? <CategoryIcon name={suggestion.category_icon_name} className="size-4" /> : <ArrowLeftRight className="size-4" />}</span><span className="truncate">{suggestion.title}</span></span><span className="mt-1 block truncate text-[11px] font-bold tabular-nums">{suggestion.amount_label}</span></button>)}</div></div>}
+      {frequentSuggestions.length > 0 && <section className="mt-3" aria-label="Giao dịch dùng nhiều nhất">
+        <p className="mb-2 flex items-center gap-1 text-[11px] font-bold text-[var(--muted-foreground)]"><Sparkles className="size-3.5" /> Dùng nhiều nhất <span className="font-normal">(tối đa 3)</span></p>
+        <div className="flex snap-x gap-2 overflow-x-auto pb-1.5" aria-label="Danh sách giao dịch thường dùng">{frequentSuggestions.map(suggestionChip)}</div>
+      </section>}
+      {recentSuggestions.length > 0 && <section className="mt-3" aria-label="Giao dịch gần đây">
+        <p className="mb-2 flex items-center gap-1 text-[11px] font-bold text-[var(--muted-foreground)]"><CalendarDays className="size-3.5" /> Giao dịch gần đây <span className="font-normal">(tối đa 10)</span></p>
+        <div className="flex snap-x gap-2 overflow-x-auto pb-1.5" aria-label="Danh sách giao dịch gần đây">{recentSuggestions.map(suggestionChip)}</div>
+      </section>}
       <form id={formId} action={formAction} onSubmit={onSubmit} onInvalidCapture={onInvalidCapture} onInputCapture={() => { if (invalidHint) setInvalidHint(""); }} className="fin-transaction-entry-form mt-3 grid min-w-0 gap-3 sm:grid-cols-2">
         <input name="transaction_type" type="hidden" value={type} /><input name="transaction_purpose" type="hidden" value={isTransfer ? "transfer" : "standard"} /><input name="return_to" type="hidden" value={returnTo} />
         {(state.error || invalidHint) && <p ref={errorRef} tabIndex={-1} role="alert" className="fin-inline-error fin-form-error-anchor sm:col-span-2">{invalidHint || state.error}</p>}

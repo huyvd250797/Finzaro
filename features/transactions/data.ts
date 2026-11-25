@@ -286,36 +286,48 @@ export type QuickTransactionSuggestion = {
   last_used_date: string;
 };
 
+/**
+ * Show at most 3 frequently repeated transaction patterns and 10 distinct recent
+ * transactions. A pattern ignores the amount, so a recurring merchant remains
+ * frequent even when the payment differs. Each suggestion preserves its latest
+ * real transaction as the prefilling source (never a synthetic amount).
+ *
+ * The optional limit is retained for single-transaction duplication deep links.
+ */
 export function quickTransactionSuggestions(
   transactions: TransactionView[],
   currencies: LedgerCurrency[],
   type: "income" | "expense" | "transfer",
-  limit = 10
+  limit = 13
 ): QuickTransactionSuggestion[] {
-  const candidates = transactions.filter((transaction) => transaction.transaction_type === type && (type === "transfer" || transaction.transaction_purpose === "standard")).slice(0, 160);
-  const groups = new Map<string, { transaction: TransactionView; count: number }>();
+  const candidates = transactions
+    .filter((transaction) => transaction.transaction_type === type &&
+      (transaction.transaction_purpose === (type === "transfer" ? "transfer" : "standard")))
+    .sort((a, b) => b.transaction_date.localeCompare(a.transaction_date) ||
+      b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id))
+    .slice(0, 160);
+  const patternGroups = new Map<string, { transaction: TransactionView; count: number }>();
+  const recentGroups = new Map<string, TransactionView>();
 
   for (const transaction of candidates) {
     const fromEntry = transaction.entries.find((entry) => entry.entry_role === "expense" || entry.entry_role === "transfer_out") ?? null;
     const toEntry = transaction.entries.find((entry) => entry.entry_role === "income" || entry.entry_role === "transfer_in") ?? null;
-    const signature = [
-      type,
-      transaction.title.trim().toLocaleLowerCase("vi"),
-      transaction.category_id ?? "",
-      fromEntry?.account_id ?? "",
-      toEntry?.account_id ?? "",
-      Math.abs(fromEntry?.amount_minor ?? 0),
-      Math.abs(toEntry?.amount_minor ?? 0),
-      fromEntry?.currency_code ?? "",
-      toEntry?.currency_code ?? ""
-    ].join("|");
-    const existing = groups.get(signature);
+    // An account/category/title is one repeatable pattern regardless of the
+    // amount paid; retain the newest actual entry for the quick-fill values.
+    const pattern = [type, transaction.title.trim().toLocaleLowerCase("vi"),
+      transaction.category_id ?? "", fromEntry?.account_id ?? "", toEntry?.account_id ?? ""].join("|");
+    const existing = patternGroups.get(pattern);
     if (existing) existing.count += 1;
-    else groups.set(signature, { transaction, count: 1 });
+    else patternGroups.set(pattern, { transaction, count: 1 });
+
+    // Keep the most recent occurrence of an identical amount/pattern; different
+    // amounts remain separate entries in the "Giao dịch gần đây" strip.
+    const signature = [pattern, Math.abs(fromEntry?.amount_minor ?? 0),
+      Math.abs(toEntry?.amount_minor ?? 0), fromEntry?.currency_code ?? "", toEntry?.currency_code ?? ""].join("|");
+    if (!recentGroups.has(signature)) recentGroups.set(signature, transaction);
   }
 
-  const toSuggestion = (item: { transaction: TransactionView; count: number }, kind: "frequent" | "recent"): QuickTransactionSuggestion => {
-    const transaction = item.transaction;
+  const toSuggestion = (transaction: TransactionView, kind: "frequent" | "recent", count: number): QuickTransactionSuggestion => {
     const fromEntry = transaction.entries.find((entry) => entry.entry_role === "expense" || entry.entry_role === "transfer_out") ?? null;
     const toEntry = transaction.entries.find((entry) => entry.entry_role === "income" || entry.entry_role === "transfer_in") ?? null;
     const amountEntry = type === "income" ? toEntry : fromEntry;
@@ -337,14 +349,29 @@ export function quickTransactionSuggestions(
       to_amount: major(toEntry),
       amount_label: amountEntry ? formatMinorMoney(Math.abs(amountEntry.amount_minor), amountCurrency, digits) : "—",
       notes: transaction.notes ?? "",
-      usage_count: item.count,
+      usage_count: count,
       last_used_date: transaction.transaction_date
     };
   };
 
-  const grouped = Array.from(groups.values());
-  const frequent = grouped.filter((item) => item.count > 1).sort((a, b) => b.count - a.count || b.transaction.transaction_date.localeCompare(a.transaction.transaction_date)).slice(0, Math.min(4, limit));
-  const usedTransactions = new Set(frequent.map((item) => item.transaction.id));
-  const recent = grouped.filter((item) => !usedTransactions.has(item.transaction.id)).sort((a, b) => b.transaction.transaction_date.localeCompare(a.transaction.transaction_date) || b.transaction.created_at.localeCompare(a.transaction.created_at)).slice(0, Math.max(0, limit - frequent.length));
-  return [...frequent.map((item) => toSuggestion(item, "frequent")), ...recent.map((item) => toSuggestion(item, "recent"))];
+  const maxFrequent = Math.min(3, Math.max(0, limit - 10));
+  const frequentPatterns = [...patternGroups.entries()]
+    .filter(([, item]) => item.count >= 2)
+    .sort((a, b) => b[1].count - a[1].count ||
+      b[1].transaction.transaction_date.localeCompare(a[1].transaction.transaction_date) ||
+      b[1].transaction.created_at.localeCompare(a[1].transaction.created_at))
+    .slice(0, maxFrequent);
+  const frequentIds = new Set(frequentPatterns.map(([key]) => key));
+  const recent = [...recentGroups.values()].filter((transaction) => {
+    const fromEntry = transaction.entries.find((entry) => entry.entry_role === "expense" || entry.entry_role === "transfer_out") ?? null;
+    const toEntry = transaction.entries.find((entry) => entry.entry_role === "income" || entry.entry_role === "transfer_in") ?? null;
+    const key = [type, transaction.title.trim().toLocaleLowerCase("vi"),
+      transaction.category_id ?? "", fromEntry?.account_id ?? "", toEntry?.account_id ?? ""].join("|");
+    return !frequentIds.has(key);
+  }).slice(0, Math.min(10, Math.max(0, limit - frequentPatterns.length)));
+
+  return [
+    ...frequentPatterns.map(([, item]) => toSuggestion(item.transaction, "frequent", item.count)),
+    ...recent.map((transaction) => toSuggestion(transaction, "recent", 1))
+  ];
 }

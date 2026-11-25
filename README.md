@@ -1,6 +1,6 @@
-# Finzaro V4.6.13 — Unified Money Entry UX
+# Finzaro V4.6.14 — Recent & Frequent Transaction Quick Picks
 
-> **Current release: Finzaro V4.6.13.** Chuẩn hóa sáu ô nhập tiền còn dùng textbox thường của module Tài sản sang `MoneyCalculatorInput` (giá/phí mua, giá dự phòng, giá/phí giao dịch, tỷ giá USDT/VND). Giữ chính xác VND/USDT và lịch sử giá vốn; **không có migration mới**. Xem [`DEPLOY_V4.6.13.md`](DEPLOY_V4.6.13.md).
+> **Current release: Finzaro V4.6.14.** Mở rộng gợi ý nhập nhanh với 10 giao dịch gần đây và tối đa 3 giao dịch dùng nhiều nhất, tách hai hàng độc lập. Xem [`DEPLOY_V4.6.14.md`](DEPLOY_V4.6.14.md).
 
 > **Historical release: Finzaro V4.6.12.** Sửa bàn phím che ô nhập trên iPhone và bổ sung xóa quỹ an toàn. Cần migration V4.6.12. Xem [`DEPLOY_V4.6.12.md`](DEPLOY_V4.6.12.md).
 

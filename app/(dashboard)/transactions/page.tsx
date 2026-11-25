@@ -60,7 +60,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const editDate = selectedId
     ? (await supabase.from("transactions").select("transaction_date").eq("id", selectedId).eq("user_id", userId).maybeSingle()).data?.transaction_date
     : null;
-  const ledgerOptions = quickFormOnly ? { ...(duplicateType ? { fromDate: duplicateDate!.transaction_date, toDate: duplicateDate!.transaction_date, limit: 1000 } : { limit: 24 }) }
+  const ledgerOptions = quickFormOnly ? { ...(duplicateType ? { fromDate: duplicateDate!.transaction_date, toDate: duplicateDate!.transaction_date, limit: 1000 } : { limit: 160 }) }
     : editDate ? { fromDate: editDate, toDate: editDate, limit: 1000 }
     : { limit: lookupLimit, ...(params.from ? { fromDate: params.from } : {}), ...(params.to ? { toDate: params.to } : {}), ...(params.legacy === "1" ? {} : { type: params.type, categoryId: params.category }) };
   const [{ data: preferences }, ledger] = await Promise.all([

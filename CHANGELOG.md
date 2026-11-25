@@ -1,3 +1,10 @@
+## V4.6.14 — Recent & Frequent Transaction Quick Picks (2026-11-25)
+
+- Tách danh sách đề xuất nhập giao dịch thành 2 hàng cuộn ngang: tối đa 3 giao dịch dùng nhiều nhất và tối đa 10 giao dịch gần đây, tránh trùng giữa hai hàng.
+- Đếm tần suất theo loại, nội dung, danh mục và tài khoản (không phụ thuộc số tiền); lấy số tiền từ lần thực tế gần nhất.
+- Tăng phạm vi dữ liệu đề xuất khi thêm nhanh lên tối đa 160 giao dịch để đủ lịch sử; giữ thao tác chạm để điền tự động, không tạo giao dịch.
+- Không thay đổi database, không cần migration SQL.
+
 ## V4.6.13 — Unified Money Entry UX (2026-11-22)
 
 - Chuẩn hóa 6 trường nhập tiền/tỷ giá của module Tài sản thành `MoneyCalculatorInput` của Finzaro: giá mua, phí mua, giá dự phòng, giá giao dịch, phí giao dịch, tỷ giá USDT/VND.
