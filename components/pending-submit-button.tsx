@@ -9,6 +9,7 @@ export function PendingSubmitButton({
   pendingLabel,
   className,
   disabled = false,
+  busy = false,
   title,
   form
 }: {
@@ -16,10 +17,12 @@ export function PendingSubmitButton({
   pendingLabel: string;
   className?: string;
   disabled?: boolean;
+  busy?: boolean;
   title?: string;
   form?: string;
 }) {
-  const { pending } = useFormStatus();
+  const { pending: formPending } = useFormStatus();
+  const pending = formPending || busy;
   return (
     <button
       type="submit"

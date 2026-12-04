@@ -16,7 +16,7 @@ const buttons: Array<{ type: TxType; label: string; icon: typeof ArrowUpRight; s
 ];
 
 /** Lazily mounts each transaction form on first visit. Switching tabs does not throw away drafts. */
-export function InstantTransactionLauncher({ expense, income, transfer, initialType = null }: { expense: ReactNode; income: ReactNode; transfer: ReactNode; initialType?: TxType | null }) {
+export function InstantTransactionLauncher({ expense, income, transfer, initialType = null, returnTo = "" }: { expense: ReactNode; income: ReactNode; transfer: ReactNode; initialType?: TxType | null; returnTo?: string }) {
   const router = useRouter();
   const [type, setType] = useState<TxType | null>(initialType);
   const [visited, setVisited] = useState<TxType[]>(initialType ? [initialType] : []);
@@ -25,12 +25,6 @@ export function InstantTransactionLauncher({ expense, income, transfer, initialT
     setType(initialType);
     if (initialType) setVisited((current) => current.includes(initialType) ? current : [...current, initialType]);
   }, [initialType]);
-
-  useEffect(() => {
-    const onSaved = () => { setType(null); setVisited([]); };
-    window.addEventListener("finzaro:transaction-saved", onSaved);
-    return () => window.removeEventListener("finzaro:transaction-saved", onSaved);
-  }, []);
 
   // On type change, show the new form from the beginning while preserving
   // the entered values in the previously visited form.
@@ -60,7 +54,7 @@ export function InstantTransactionLauncher({ expense, income, transfer, initialT
   function closeLauncher() {
     if (saving()) return;
     setType(null);
-    if (initialType && (window.location.search.includes("new=") || window.location.search.includes("duplicate="))) router.replace("/transactions");
+    if (initialType && (window.location.search.includes("new=") || window.location.search.includes("duplicate="))) router.replace(returnTo || "/transactions");
   }
   const panels: Record<TxType, ReactNode> = { expense, income, transfer };
   return <>

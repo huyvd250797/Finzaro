@@ -287,7 +287,7 @@ export type QuickTransactionSuggestion = {
 };
 
 /**
- * Show at most 3 frequently repeated transaction patterns and 10 distinct recent
+ * Show at most 5 frequently repeated transaction patterns and 10 distinct recent
  * transactions. A pattern ignores the amount, so a recurring merchant remains
  * frequent even when the payment differs. Each suggestion preserves its latest
  * real transaction as the prefilling source (never a synthetic amount).
@@ -298,7 +298,7 @@ export function quickTransactionSuggestions(
   transactions: TransactionView[],
   currencies: LedgerCurrency[],
   type: "income" | "expense" | "transfer",
-  limit = 13
+  limit = 15
 ): QuickTransactionSuggestion[] {
   const candidates = transactions
     .filter((transaction) => transaction.transaction_type === type &&
@@ -354,7 +354,7 @@ export function quickTransactionSuggestions(
     };
   };
 
-  const maxFrequent = Math.min(3, Math.max(0, limit - 10));
+  const maxFrequent = Math.min(5, Math.max(0, limit - 10));
   const frequentPatterns = [...patternGroups.entries()]
     .filter(([, item]) => item.count >= 2)
     .sort((a, b) => b[1].count - a[1].count ||

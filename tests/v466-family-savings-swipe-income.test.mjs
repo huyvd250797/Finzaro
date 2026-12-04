@@ -50,9 +50,9 @@ test('V4.6.9 keeps failing income edits in the sheet with visible errors and pen
 });
 
 test('V4.6.9 release has seven modules and the additive one-file migration',()=>{
-  assert.equal(JSON.parse(read('package.json')).version,'4.6.14');
-  assert.match(read('lib/app-version.ts'),/Family Savings Fund Management|Personal Lending & Borrowing Management|Dedicated Debts & Family Funds UX|Accounts Redeclaration Deploy Hotfix|Keyboard-Safe Forms & Family Fund Deletion|Unified Money Entry UX|Recent & Frequent Transaction Quick Picks/);
-  assert.match(read('CHANGELOG.md'),/^## V4\.6\.14/);
+  assert.equal(JSON.parse(read('package.json')).version,'4.6.15');
+  assert.match(read('lib/app-version.ts'),/Family Savings Fund Management|Personal Lending & Borrowing Management|Dedicated Debts & Family Funds UX|Accounts Redeclaration Deploy Hotfix|Keyboard-Safe Forms & Family Fund Deletion|Unified Money Entry UX|Continuous Transaction Entry/);
+  assert.match(read('CHANGELOG.md'),/^## V4\.6\.15/);
   assert.equal(readdirSync(join(root,'supabase/migrations')).filter(x=>x.endsWith('.sql')).length,38);
   assert.match(read('DEPLOY_V4.6.9.md'),/migration/);
 });

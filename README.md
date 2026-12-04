@@ -1,6 +1,8 @@
-# Finzaro V4.6.14 — Recent & Frequent Transaction Quick Picks
+# Finzaro V4.6.15 — Continuous Transaction Entry
 
-> **Current release: Finzaro V4.6.14.** Mở rộng gợi ý nhập nhanh với 10 giao dịch gần đây và tối đa 3 giao dịch dùng nhiều nhất, tách hai hàng độc lập. Xem [`DEPLOY_V4.6.14.md`](DEPLOY_V4.6.14.md).
+> **Current release: Finzaro V4.6.15.** Tối đa 5 giao dịch dùng nhiều nhất, giữ 10 gần đây. Lưu thành công giữ modal mở, xóa số tiền/nội dung cũ/ghi chú, giữ tài khoản, danh mục và ngày. Không có migration mới. Xem [`DEPLOY_V4.6.15.md`](DEPLOY_V4.6.15.md).
+
+> **Previous release: Finzaro V4.6.14.** Mở rộng gợi ý nhập nhanh với 10 giao dịch gần đây và tối đa 3 giao dịch dùng nhiều nhất, tách hai hàng độc lập. Xem [`DEPLOY_V4.6.14.md`](DEPLOY_V4.6.14.md).
 
 > **Historical release: Finzaro V4.6.12.** Sửa bàn phím che ô nhập trên iPhone và bổ sung xóa quỹ an toàn. Cần migration V4.6.12. Xem [`DEPLOY_V4.6.12.md`](DEPLOY_V4.6.12.md).
 

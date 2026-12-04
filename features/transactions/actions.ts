@@ -100,7 +100,7 @@ export async function createTransactionStateAction(
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Không thể lưu giao dịch. Hãy thử lại." };
   }
-  // A verified server result lets the client close its sheet, persist preferences
+  // A verified server result lets the client keep its sheet open, persist preferences
   // only after successful DB commit, then refresh RSC totals without an extra redirect.
   // Redirect-based legacy callers below are unaffected.
   return { error: "", saved: true };

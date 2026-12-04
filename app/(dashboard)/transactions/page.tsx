@@ -95,6 +95,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const duplicateSuggestion = sourceDuplicate && duplicateType ? quickTransactionSuggestions([sourceDuplicate], ledger.currencies, duplicateType, 1)[0] : undefined;
   const launcher = <InstantTransactionLauncher
     initialType={newType}
+    returnTo={returnTo}
     expense={<TransactionEntryForm key={duplicateType === "expense" ? duplicateId : "expense"} type="expense" userId={userId} prefill={duplicateType === "expense" ? duplicateSuggestion : undefined} accounts={activeAccounts} categories={expenseCategories} today={requestedDate} returnTo={returnTo} suggestions={expenseSuggestions} />}
     income={<TransactionEntryForm key={duplicateType === "income" ? duplicateId : "income"} type="income" userId={userId} prefill={duplicateType === "income" ? duplicateSuggestion : undefined} accounts={activeAccounts} categories={incomeCategories} today={requestedDate} returnTo={returnTo} suggestions={incomeSuggestions} />}
     transfer={<TransactionEntryForm key={duplicateType === "transfer" ? duplicateId : "transfer"} type="transfer" userId={userId} prefill={duplicateType === "transfer" ? duplicateSuggestion : undefined} accounts={activeAccounts} categories={[]} today={requestedDate} returnTo={returnTo} suggestions={transferSuggestions} />}

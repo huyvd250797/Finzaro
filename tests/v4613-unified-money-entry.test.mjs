@@ -11,7 +11,7 @@ const dashboard = read("components/portfolio-dashboard.tsx");
 const calculator = read("components/money-calculator-input.tsx");
 const actions = read("features/portfolio/actions.ts");
 
-test("V4.6.14 adopts Finzaro's native calculator for all six remaining portfolio money fields", () => {
+test("V4.6.15 adopts Finzaro's native calculator for all six remaining portfolio money fields", () => {
   const source = `${sheet}\n${dashboard}`;
   for (const field of ["asset-buy", "asset-fee", "asset-manual", "portfolio-price", "portfolio-fee", "fin-usdt"]) {
     assert.match(source, new RegExp(`<MoneyCalculatorInput id="${field}"`), `${field} must be a calculator`);
@@ -30,7 +30,7 @@ test("V4.6.14 adopts Finzaro's native calculator for all six remaining portfolio
   assert.match(dashboard, /name="quantity" inputMode="decimal"/); // quantity is NOT money
 });
 
-test("V4.6.14 converts VND canonical decimals to comma form ONLY for the submitted value", () => {
+test("V4.6.15 converts VND canonical decimals to comma form ONLY for the submitted value", () => {
   assert.match(calculator, /submissionFormat\?: "canonical" \| "vnd"/);
   assert.match(calculator, /submissionFormat === "vnd" \? currentValue\.replace\("\.", ","\) : currentValue/);
   assert.match(calculator, /value=\{submittedValue\}/);
@@ -54,11 +54,11 @@ test("V4.6.14 converts VND canonical decimals to comma form ONLY for the submitt
   assert.match(actions, /number\(form,"fee",8,true,kind!=="crypto"\)/);
 });
 
-test("V4.6.14 does not require any additional migration or change the 9-module scope", () => {
-  assert.equal(JSON.parse(read("package.json")).version, "4.6.14");
-  assert.match(read("lib/app-version.ts"), /APP_RELEASE_NAME = "Recent & Frequent Transaction Quick Picks"/);
-  assert.match(read("README.md"), /Current release: Finzaro V4\.6\.14/);
-  assert.match(read("CHANGELOG.md"), /^## V4\.6\.14/);
+test("V4.6.15 does not require any additional migration or change the 9-module scope", () => {
+  assert.equal(JSON.parse(read("package.json")).version, "4.6.15");
+  assert.match(read("lib/app-version.ts"), /APP_RELEASE_NAME = "Continuous Transaction Entry"/);
+  assert.match(read("README.md"), /Current release: Finzaro V4\.6\.15/);
+  assert.match(read("CHANGELOG.md"), /^## V4\.6\.15/);
   assert.match(read("DEPLOY_V4.6.13.md"), /no new Supabase migration/i);
   assert.equal(readdirSync(join(root, "supabase/migrations")).filter(x=>x.endsWith(".sql")).length, 38);
   assert.equal(readdirSync(join(root, "app/(dashboard)"), { withFileTypes: true }).filter(x=>x.isDirectory()).length, 9);

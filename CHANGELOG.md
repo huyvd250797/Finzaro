@@ -1,3 +1,10 @@
+## V4.6.15 — Continuous Transaction Entry
+
+- Tăng gợi ý thường dùng từ 3 lên 5; giữ 10 gần đây.
+- Lưu thành công giữ modal mở, xóa số tiền, nội dung tùy chỉnh và ghi chú; giữ ngày, danh mục và tài khoản.
+- Phản hồi thành công ở thanh lưu; khóa thao tác khi đang xử lý, không reset khi lỗi.
+- Không đổi schema/RPC.
+
 ## V4.6.14 — Recent & Frequent Transaction Quick Picks (2026-11-25)
 
 - Tách danh sách đề xuất nhập giao dịch thành 2 hàng cuộn ngang: tối đa 3 giao dịch dùng nhiều nhất và tối đa 10 giao dịch gần đây, tránh trùng giữa hai hàng.

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useSheetFooterSlot } from "@/components/bottom-sheet";
-import { ArrowLeftRight, CalendarDays, ChevronDown, Sparkles, X } from "lucide-react";
+import { ArrowLeftRight, CalendarDays, CheckCircle2, ChevronDown, Sparkles, X } from "lucide-react";
 import { createTransactionStateAction } from "@/features/transactions/actions";
 import type { TransactionType } from "@/features/transactions/constants";
 import type { CategoryType } from "@/features/categories/constants";
@@ -39,7 +39,7 @@ export function TransactionEntryForm({ type, accounts, categories, today, sugges
   const isTransfer = type === "transfer";
   const typeTone = type === "expense" ? "text-rose-500" : type === "income" ? "text-emerald-500" : "text-sky-500";
   // Use the latest actual choice as a default; do not auto-create or modify a transaction.
-  const frequentSuggestions = useMemo(() => suggestions.filter((item) => item.kind === "frequent").slice(0, 3), [suggestions]);
+  const frequentSuggestions = useMemo(() => suggestions.filter((item) => item.kind === "frequent").slice(0, 5), [suggestions]);
   const recentSuggestions = useMemo(() => suggestions.filter((item) => item.kind === "recent").slice(0, 10), [suggestions]);
   const lastUsed = useMemo(() => recentSuggestions[0] ?? frequentSuggestions[0], [recentSuggestions, frequentSuggestions]);
   const activeIds = useMemo(() => new Set(accounts.map((account) => account.id)), [accounts]);
@@ -59,8 +59,9 @@ export function TransactionEntryForm({ type, accounts, categories, today, sugges
   const [notes, setNotes] = useState("");
   const [selectedSuggestion, setSelectedSuggestion] = useState("");
   const [quickState, setQuickState] = useState(emptyQuickEntryState);
-  const [state, formAction] = useActionState(createTransactionStateAction, { error: "", saved: false });
+  const [state, formAction, pending] = useActionState(createTransactionStateAction, { error: "", saved: false });
   const submittedDraft = useRef<QuickEntryDraft | null>(null);
+  const handledResult = useRef<typeof state | null>(null);
   const submittingRef = useRef(false);
   const initialPrefillRef = useRef(prefill);
   const [invalidHint, setInvalidHint] = useState("");
@@ -99,23 +100,33 @@ export function TransactionEntryForm({ type, accounts, categories, today, sugges
   }, [userId, type]);
 
   useEffect(() => {
-    if (!state.saved) { submittingRef.current = false; return; }
+    if (pending || handledResult.current === state) return;
+    handledResult.current = state;
+    if (!state.saved) { submittedDraft.current = null; submittingRef.current = false; return; }
     const submitted = submittedDraft.current;
-    if (submitted) {
-      const stored = readQuickEntry(userId, type);
-      writeQuickEntry(userId, type, rememberSavedChoice(stored, submitted));
-    }
+    // Consume the acknowledged submission once, including on effect replay.
+    if (!submitted) return;
     submittedDraft.current = null;
+    const stored = readQuickEntry(userId, type);
+    const remembered = rememberSavedChoice(stored, submitted);
+    writeQuickEntry(userId, type, remembered);
+    setQuickState(remembered);
+    // Keep the current mode, date, category and accounts for rapid entry.
+    // Never carry an amount or a custom title/notes into the next transaction.
+    setFromAmount("");
+    setToAmount("");
+    setNotes("");
+    setSelectedSuggestion("");
+    setInvalidHint("");
+    setAutoTitle(!isTransfer);
+    setTitle(isTransfer ? "Chuyển tiền" : categories.find((category) => category.id === submitted.category_id)?.name ?? "");
     submittingRef.current = false;
     try { window.localStorage.setItem("finzaro:quick-type", type); } catch { /* privacy mode */ }
     window.dispatchEvent(new CustomEvent("finzaro:quick-type", { detail: { type } }));
-    window.dispatchEvent(new CustomEvent("finzaro:transaction-feedback", { detail: { message: "Đã lưu giao dịch và cập nhật số dư.", kind: "success" } }));
-    window.dispatchEvent(new Event("finzaro:transaction-saved"));
-    if (window.location.search.includes("new=") || window.location.search.includes("duplicate=")) {
-      router.replace(returnTo || "/transactions?message=" + encodeURIComponent("Đã lưu giao dịch và cập nhật số dư."));
-    } else if (returnTo) router.push(returnTo);
-    else router.refresh();
-  }, [state, userId, type, router, returnTo]);
+    // Revalidate the current route without navigating away or closing the sheet.
+    router.refresh();
+    document.querySelector<HTMLElement>(".fin-transaction-sheet [data-fin-sheet-scroll]")?.scrollTo({ top: 0, behavior: "auto" });
+  }, [state, pending, userId, type, router, categories, isTransfer]);
   useEffect(() => {
     if ((!state.error && !invalidHint) || !errorRef.current) return;
     const frame = requestAnimationFrame(() => {
@@ -139,7 +150,8 @@ export function TransactionEntryForm({ type, accounts, categories, today, sugges
       setInvalidHint(validationError);
       return;
     }
-    if (submittingRef.current) { event.preventDefault(); return; }
+    if (pending || submittingRef.current) { event.preventDefault(); return; }
+    setInvalidHint("");
     submittingRef.current = true;
     // Keep the user's exact choices until the server confirms that its atomic
     // transaction RPC has committed. Do not persist failed submissions.
@@ -178,7 +190,7 @@ export function TransactionEntryForm({ type, accounts, categories, today, sugges
   }
 
   function suggestionChip(suggestion: QuickTransactionSuggestion) {
-    return <button key={suggestion.id} type="button" onClick={() => applySuggestion(suggestion)}
+    return <button key={suggestion.id} type="button" disabled={pending} onClick={() => applySuggestion(suggestion)}
       aria-pressed={selectedSuggestion === suggestion.id}
       title={suggestion.kind === "frequent" ? `${suggestion.title} · Đã dùng ${suggestion.usage_count} lần` : suggestion.title}
       className={`fin-suggestion-chip min-w-[132px] max-w-[170px] shrink-0 snap-start ${selectedSuggestion === suggestion.id ? "is-selected" : ""}`}>
@@ -198,9 +210,10 @@ export function TransactionEntryForm({ type, accounts, categories, today, sugges
     ...[...suggestions].sort((a, b) => b.usage_count - a.usage_count).map((item) => item.category_id ?? "").filter(Boolean),
   ])].slice(0, 8), [quickState.preference.recent_category_ids, suggestions]);
 
-  const saveActions = <div className="fin-form-footer fin-transaction-savebar flex gap-2 sm:col-span-2">
-    <button type="button" data-instant-close className="fin-secondary-btn">Hủy</button>
-    <PendingSubmitButton form={formId} idleLabel="Lưu giao dịch" pendingLabel="Đang lưu…" className="fin-primary-btn flex-1" />
+  const saveActions = <div className="fin-form-footer fin-transaction-savebar flex flex-wrap gap-2 sm:col-span-2">
+    {state.saved && !pending && !invalidHint && <p role="status" aria-live="polite" className="flex w-full items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="size-4 shrink-0" /> Đã lưu giao dịch. Có thể nhập tiếp.</p>}
+    <button type="button" data-instant-close disabled={pending} className="fin-secondary-btn">Hủy</button>
+    <PendingSubmitButton form={formId} busy={pending} idleLabel="Lưu giao dịch" pendingLabel="Đang lưu…" className="fin-primary-btn flex-1" />
   </div>;
   const actions = footerSlot?.element
     ? (footerSlot.activeFormKey == null || footerSlot.activeFormKey === type ? createPortal(saveActions, footerSlot.element) : null)
@@ -213,7 +226,7 @@ export function TransactionEntryForm({ type, accounts, categories, today, sugges
     </div>
     {accounts.length < (isTransfer ? 2 : 1) ? <div className="mt-5 rounded-xl border border-dashed border-[var(--border)] p-5 text-sm">{isTransfer ? "Cần ít nhất hai tài khoản hoạt động để chuyển tiền." : "Cần ít nhất một tài khoản hoạt động."} <Link href="/accounts?new=1" className="font-bold text-[var(--primary)]">Thêm tài khoản</Link></div> : <>
       {frequentSuggestions.length > 0 && <section className="mt-3" aria-label="Giao dịch dùng nhiều nhất">
-        <p className="mb-2 flex items-center gap-1 text-[11px] font-bold text-[var(--muted-foreground)]"><Sparkles className="size-3.5" /> Dùng nhiều nhất <span className="font-normal">(tối đa 3)</span></p>
+        <p className="mb-2 flex items-center gap-1 text-[11px] font-bold text-[var(--muted-foreground)]"><Sparkles className="size-3.5" /> Dùng nhiều nhất <span className="font-normal">(tối đa 5)</span></p>
         <div className="flex snap-x gap-2 overflow-x-auto pb-1.5" aria-label="Danh sách giao dịch thường dùng">{frequentSuggestions.map(suggestionChip)}</div>
       </section>}
       {recentSuggestions.length > 0 && <section className="mt-3" aria-label="Giao dịch gần đây">
@@ -221,6 +234,7 @@ export function TransactionEntryForm({ type, accounts, categories, today, sugges
         <div className="flex snap-x gap-2 overflow-x-auto pb-1.5" aria-label="Danh sách giao dịch gần đây">{recentSuggestions.map(suggestionChip)}</div>
       </section>}
       <form id={formId} action={formAction} onSubmit={onSubmit} onInvalidCapture={onInvalidCapture} onInputCapture={() => { if (invalidHint) setInvalidHint(""); }} className="fin-transaction-entry-form mt-3 grid min-w-0 gap-3 sm:grid-cols-2">
+        <fieldset disabled={pending} className="contents">
         <input name="transaction_type" type="hidden" value={type} /><input name="transaction_purpose" type="hidden" value={isTransfer ? "transfer" : "standard"} /><input name="return_to" type="hidden" value={returnTo} />
         {(state.error || invalidHint) && <p ref={errorRef} tabIndex={-1} role="alert" className="fin-inline-error fin-form-error-anchor sm:col-span-2">{invalidHint || state.error}</p>}
         <div className="fin-amount-field sm:col-span-2">
@@ -235,6 +249,7 @@ export function TransactionEntryForm({ type, accounts, categories, today, sugges
         {differentCurrency && <label className="sm:col-span-2"><span className="field-label">Số tiền thực nhận · {toAccount?.currency_code}</span><MoneyCalculatorInput name="to_amount" value={toAmount} onValueChange={(value) => { setToAmount(value); setInvalidHint(""); }} decimalDigits={toAccount?.decimal_digits ?? 0} currencyCode={toAccount?.currency_code} required /></label>}
         {isTransfer && !differentCurrency && <input name="to_amount" type="hidden" value="" />}
         <details className="fin-transaction-details sm:col-span-2"><summary className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--muted-foreground)]"><CalendarDays className="size-4" /> Ngày {today.split("-").reverse().join("/")} · Ghi chú <ChevronDown className="ml-auto size-4" /></summary><div className="mt-3 grid gap-3 sm:grid-cols-2"><label><span className="field-label">Ngày giao dịch</span><MobileDateInput name="transaction_date" defaultValue={today} ariaLabel="Ngày giao dịch" /></label><label><span className="field-label">Ghi chú (tùy chọn)</span><textarea name="notes" rows={2} maxLength={500} className="fin-textarea" value={notes} onChange={(event) => setNotes(event.target.value)} /></label></div></details>
+        </fieldset>
         {actions}
       </form>
     </>}
