@@ -14,7 +14,7 @@ export default async function PortfolioPage({searchParams}:{searchParams:Promise
   const [positionsResult,fxResult,tradesResult,snapResult,openingResult]=await Promise.all([
     db.from("portfolio_positions_v460").select("id,kind,symbol,name,variant,exchange,quote_currency,provider,quantity,cost_total,manual_price,archived").eq("user_id",userId).order("created_at",{ascending:false}).limit(151),
     db.from("portfolio_fx_v460").select("usdt_vnd").eq("user_id",userId).maybeSingle(),
-    db.from("portfolio_trades_v460").select("id,side,quantity,unit_price,fee,realized_gain,traded_at,position_id").eq("user_id",userId).order("traded_at",{ascending:false}).limit(30),
+    db.from("portfolio_trades_v460").select("id,side,quantity,unit_price,fee,realized_gain,traded_at,created_at,position_id").eq("user_id",userId).order("traded_at",{ascending:false}).limit(30),
     db.from("portfolio_snapshots_v460").select("snapshot_date,estimated_value_vnd").eq("user_id",userId).order("snapshot_date",{ascending:false}).limit(90),
     db.rpc("portfolio_opening_trades_v461")
   ]);

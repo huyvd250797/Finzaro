@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, PiggyBank, Plus, SlidersHorizontal, Trash2, AlertTriangle, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, PiggyBank, Plus, SlidersHorizontal, Trash2, AlertTriangle, History, X } from "lucide-react";
 import { createFamilyFundAction, transferFamilyFundAction, updateFamilyFundAction, declareFamilyFundOpeningAction, deleteFamilyFundAction } from "@/features/accounts/family-fund-actions";
 import { PendingSubmitButton } from "@/components/pending-submit-button";
 import { BottomSheet } from "@/components/bottom-sheet";
@@ -44,6 +45,7 @@ function FundCard({account,detail,regularAccounts,currentDate}:{account:FamilyAc
       <button type="button" onClick={()=>setMode("deposit")} className="fin-primary-btn justify-center text-sm"><ArrowDownLeft className="size-4"/>Gửi vào</button>
       <button type="button" onClick={()=>setMode("withdraw")} className="fin-secondary-btn justify-center text-sm"><ArrowUpRight className="size-4"/>Rút ra</button>
     </div>
+    <Link href={`/funds/${account.id}/history`} className="fin-secondary-btn mt-2 w-full justify-center text-sm"><History className="size-4"/>Lịch sử nạp/rút</Link>
     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
       <button type="button" onClick={()=>setEditing(true)} className="inline-flex min-h-10 items-center gap-2 text-xs font-bold text-[var(--muted-foreground)]"><SlidersHorizontal className="size-4"/>Sửa thông tin và mục tiêu quỹ</button>
       <button type="button" onClick={()=>setConfirmDelete(true)} className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-rose-500"><Trash2 className="size-4"/>Xóa quỹ</button>

@@ -1,3 +1,9 @@
+## V4.6.16 — Fund Transaction History & Timestamps (2026-12-16)
+
+- Lịch sử nạp/rút theo từng quỹ từ ledger, phân trang 30 giao dịch; không ghi nhận số dư đầu kỳ thành giao dịch.
+- Hiển thị thời điểm tạo `dd/MM/yyyy - HH:mm` (Asia/Ho_Chi_Minh) ở góc dưới phải giao dịch thường, Dashboard, công nợ, lịch báo cáo, giao dịch đầu tư và lịch sử quỹ.
+- Giữ nguyên nghiệp vụ và schema/RPC.
+
 ## V4.6.15 — Continuous Transaction Entry
 
 - Tăng gợi ý thường dùng từ 3 lên 5; giữ 10 gần đây.

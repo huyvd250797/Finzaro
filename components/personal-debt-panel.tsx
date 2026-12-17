@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronDown, HandCoins, Pencil, Plus, Trash2, X } from "lucide-react";
+import { TransactionCreatedTime } from "@/components/transaction-created-time";
 import { PendingSubmitButton } from "@/components/pending-submit-button";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { MoneyCalculatorInput } from "@/components/money-calculator-input";
@@ -103,7 +104,7 @@ function DebtCard({debt,events,accounts,today}:{debt:DebtRow;events:DebtEvent[];
     </form>}
     </BottomSheet>}
     <details className="mt-3 border-t border-[var(--border)] pt-3"><summary className="flex min-h-9 cursor-pointer items-center justify-between text-xs font-bold">Lịch sử công nợ ({events.length})<ChevronDown className="size-4"/></summary>
-      <div className="mt-2 space-y-2">{events.map(e=><div key={e.id} className="flex items-start justify-between gap-2 rounded-lg bg-[var(--muted)]/60 px-3 py-2 text-xs"><div className="min-w-0"><p className="font-semibold">{e.event_type==="opening_existing"?"Dư nợ cũ":e.event_type==="opening_cash"?(isReceivable?"Đã giao tiền":"Đã nhận tiền"):"Thanh toán"}</p><p className="text-[11px] text-[var(--muted-foreground)]"><DateText value={e.event_date}/></p></div><div className="text-right tabular-nums"><p>Gốc {fmt(e.principal_minor)}</p>{e.interest_minor>0&&<p className="text-[11px] text-[var(--muted-foreground)]">Lãi {fmt(e.interest_minor)}</p>}</div></div>)}</div>
+      <div className="mt-2 space-y-2">{events.map(e=><div key={e.id} className="rounded-lg bg-[var(--muted)]/60 px-3 py-2 text-xs"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="font-semibold">{e.event_type==="opening_existing"?"Dư nợ cũ":e.event_type==="opening_cash"?(isReceivable?"Đã giao tiền":"Đã nhận tiền"):"Thanh toán"}</p><p className="text-[11px] text-[var(--muted-foreground)]"><DateText value={e.event_date}/></p></div><div className="text-right tabular-nums"><p>Gốc {fmt(e.principal_minor)}</p>{e.interest_minor>0&&<p className="text-[11px] text-[var(--muted-foreground)]">Lãi {fmt(e.interest_minor)}</p>}</div></div><TransactionCreatedTime value={e.created_at}/></div>)}</div>
     </details>
     {debt.outstanding_minor===0&&!debt.archived&&<form action={updatePersonalDebtAction} className="mt-3">
       <input type="hidden" name="debt_id" value={debt.id}/><input type="hidden" name="party_name" value={debt.party_name}/><input type="hidden" name="title" value={debt.title}/><input type="hidden" name="due_on" value={debt.due_on??""}/><input type="hidden" name="annual_interest_rate" value={debt.annual_interest_rate??""}/><input type="hidden" name="notes" value={debt.notes??""}/><input type="hidden" name="archived" value="1"/>

@@ -1,6 +1,8 @@
-# Finzaro V4.6.15 — Continuous Transaction Entry
+# Finzaro V4.6.16 — Fund Transaction History & Timestamps
 
-> **Current release: Finzaro V4.6.15.** Tối đa 5 giao dịch dùng nhiều nhất, giữ 10 gần đây. Lưu thành công giữ modal mở, xóa số tiền/nội dung cũ/ghi chú, giữ tài khoản, danh mục và ngày. Không có migration mới. Xem [`DEPLOY_V4.6.15.md`](DEPLOY_V4.6.15.md).
+> **Current release: Finzaro V4.6.16.** Lịch sử nạp/rút từng quỹ, phân trang, hiển thị ngày giờ tạo giao dịch theo giờ Việt Nam. Không có migration mới. Xem [`DEPLOY_V4.6.16.md`](DEPLOY_V4.6.16.md).
+
+> **Previous release: Finzaro V4.6.15.** Lưu giao dịch liên tục, 5 mục dùng nhiều nhất và 10 gần đây. Xem [`DEPLOY_V4.6.15.md`](DEPLOY_V4.6.15.md).
 
 > **Previous release: Finzaro V4.6.14.** Mở rộng gợi ý nhập nhanh với 10 giao dịch gần đây và tối đa 3 giao dịch dùng nhiều nhất, tách hai hàng độc lập. Xem [`DEPLOY_V4.6.14.md`](DEPLOY_V4.6.14.md).
 

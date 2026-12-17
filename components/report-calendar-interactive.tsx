@@ -7,6 +7,7 @@ import { deleteTransactionAction } from "@/features/transactions/actions";
 import { CategoryIcon, iconColorValue } from "@/features/categories/icons";
 import { cn } from "@/lib/utils";
 import { compactCalendarAmount } from "@/features/reports/compact-money";
+import { TransactionCreatedTime } from "@/components/transaction-created-time";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { InstantCopyOverlay } from "@/components/instant-copy-overlay";
 
@@ -24,6 +25,7 @@ type CalendarTransaction = {
   transactionType: "income" | "expense" | "transfer" | string;
   transactionPurpose: string;
   date: string;
+  createdAt: string;
   title: string;
   notes: string | null;
   categoryName: string;
@@ -200,13 +202,13 @@ export function ReportCalendarInteractive({
               return (
                 <div key={transaction.id} className="fin-calendar-swipe overflow-x-auto overscroll-x-contain overscroll-y-auto touch-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   <div className="grid w-[calc(100%+136px)] snap-start" style={{ gridTemplateColumns: "calc(100% - 136px) 68px 68px" }}>
-                    <div className="flex min-w-0 items-center gap-3 p-3.5">
+                    <div className="min-w-0 p-3.5"><div className="flex min-w-0 items-center gap-3">
                       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--muted)]" style={{ color: iconColorValue(transaction.iconColor) }}><CategoryIcon name={transaction.iconName} className="size-4" /></span>
                       <span className="min-w-0 flex-1"><span className="block truncate text-sm font-black">{transaction.categoryName}</span><span className="mt-0.5 block truncate text-[11px] text-[var(--muted-foreground)]">{transaction.title}{transaction.notes ? ` · ${transaction.notes}` : ""}</span></span>
                       <span className={cn("shrink-0 text-xs font-black", transaction.tone === "income" ? "text-emerald-500" : transaction.tone === "expense" ? "text-rose-500" : "text-sky-500")}>{transaction.amountLabel}</span>
                       {(transaction.editable || transaction.deletable) && <Link href={`/transactions?copy=${encodeURIComponent(transaction.id)}`} data-fin-copy-id={transaction.id} data-fin-copy-title={transaction.title} data-fin-copy-date={transaction.date} data-fin-copy-type={transaction.transactionType} onClick={(event) => event.stopPropagation()} title="Sao chép giao dịch" aria-label="Sao chép giao dịch sang ngày khác" className="grid size-8 shrink-0 place-items-center rounded-lg border border-sky-500/20 bg-sky-500/10 text-sky-600"><Copy className="size-4" /></Link>}
                       <ChevronRight className="size-4 shrink-0 text-[var(--muted-foreground)]" />
-                    </div>
+                    </div><TransactionCreatedTime value={transaction.createdAt}/></div>
                     {transaction.editable ? (
                       <Link href={editHref(transaction.id, selectedDay, period)} className="grid snap-end place-items-center bg-sky-600 text-white" aria-label="Sửa giao dịch"><span className="flex flex-col items-center gap-1 text-[10px] font-black"><Pencil className="size-4" />Sửa</span></Link>
                     ) : (

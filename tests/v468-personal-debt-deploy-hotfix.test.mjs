@@ -18,10 +18,10 @@ test('V4.6.9 personal-debt request key is stamped on submit without effect-drive
 });
 
 test('V4.6.9 package, app, and changelog versions agree and debt SQL remains unchanged',()=>{
-  assert.equal(JSON.parse(read('package.json')).version,'4.6.15');
-  assert.match(read('lib/app-version.ts'),/APP_VERSION = "4\.6\.15"/);
-  assert.match(read('lib/app-version.ts'),/Dedicated Debts & Family Funds UX|Accounts Redeclaration Deploy Hotfix|Keyboard-Safe Forms & Family Fund Deletion|Unified Money Entry UX|Continuous Transaction Entry/);
-  assert.match(read('CHANGELOG.md'),/^## V4\.6\.15/);
+  assert.equal(JSON.parse(read('package.json')).version,'4.6.16');
+  assert.match(read('lib/app-version.ts'),/APP_VERSION = "4\.6\.16"/);
+  assert.match(read('lib/app-version.ts'),/Dedicated Debts & Family Funds UX|Accounts Redeclaration Deploy Hotfix|Keyboard-Safe Forms & Family Fund Deletion|Unified Money Entry UX|Fund Transaction History & Timestamps/);
+  assert.match(read('CHANGELOG.md'),/^## V4\.6\.16/);
   assert.match(read('DEPLOY_V4.6.9.md'),/no new migration/i);
   assert.equal(readdirSync(join(root,'supabase/migrations')).filter(n=>n.endsWith('.sql')).length,38);
   assert.ok(existsSync(join(root,'supabase/migrations/20261121150000_personal_lending_borrowing_v467.sql')));
