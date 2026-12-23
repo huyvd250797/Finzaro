@@ -1,3 +1,14 @@
+## V4.6.18 — Unified Report Ledger (2026-12-23)
+
+- Integrate monthly cashflow into statements with two view modes and three primary tabs. Legacy monthly URL redirects. No migration.
+
+## V4.6.17 — Monthly Cashflow Overview (2026-12-23)
+
+- Tab Thu – chi tháng: chọn năm, đủ 12 tháng, tổng thu/chi/ròng cả năm.
+- Chi tiết giao dịch theo tháng, phân trang 30 dòng, thời điểm tạo giữ nguyên.
+- Tái sử dụng standardFlowValue, không tính chuyển nội bộ, gốc công nợ, nạp/rút quỹ; không quy đổi tiền tệ.
+- Không có migration mới.
+
 ## V4.6.16 — Fund Transaction History & Timestamps (2026-12-16)
 
 - Lịch sử nạp/rút theo từng quỹ từ ledger, phân trang 30 giao dịch; không ghi nhận số dư đầu kỳ thành giao dịch.

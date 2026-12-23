@@ -10,7 +10,7 @@ const sectionFilters: Record<string, readonly string[]> = {
   "/transactions": ["type", "account", "category", "from", "to", "q", "page", "legacy"],
   "/reports": ["type", "mode", "period", "year"],
   "/reports/calendar": ["period", "day"],
-  "/reports/statements": ["from", "to", "account", "category", "type"]
+  "/reports/statements": ["from", "to", "account", "category", "type", "view", "year", "month", "page"]
 };
 const rememberedRoutes = new Map<string, string>();
 const scrollOffsets = new Map<string, number>();

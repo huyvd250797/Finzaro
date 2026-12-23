@@ -55,10 +55,10 @@ test("V4.6.15 converts VND canonical decimals to comma form ONLY for the submitt
 });
 
 test("V4.6.15 does not require any additional migration or change the 9-module scope", () => {
-  assert.equal(JSON.parse(read("package.json")).version, "4.6.16");
-  assert.match(read("lib/app-version.ts"), /APP_RELEASE_NAME = "Fund Transaction History & Timestamps"/);
-  assert.match(read("README.md"), /Current release: Finzaro V4\.6\.16/);
-  assert.match(read("CHANGELOG.md"), /^## V4\.6\.16/);
+  assert.equal(JSON.parse(read("package.json")).version, "4.6.18");
+  assert.match(read("lib/app-version.ts"), /APP_RELEASE_NAME = "Unified Report Ledger"/);
+  assert.match(read("README.md"), /Current release: Finzaro V4\.6\.18/);
+  assert.match(read("CHANGELOG.md"), /^## V4\.6\.18/);
   assert.match(read("DEPLOY_V4.6.13.md"), /no new Supabase migration/i);
   assert.equal(readdirSync(join(root, "supabase/migrations")).filter(x=>x.endsWith(".sql")).length, 38);
   assert.equal(readdirSync(join(root, "app/(dashboard)"), { withFileTypes: true }).filter(x=>x.isDirectory()).length, 9);

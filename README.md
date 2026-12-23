@@ -1,6 +1,8 @@
-# Finzaro V4.6.16 — Fund Transaction History & Timestamps
+# Finzaro V4.6.18 — Unified Report Ledger
 
-> **Current release: Finzaro V4.6.16.** Lịch sử nạp/rút từng quỹ, phân trang, hiển thị ngày giờ tạo giao dịch theo giờ Việt Nam. Không có migration mới. Xem [`DEPLOY_V4.6.16.md`](DEPLOY_V4.6.16.md).
+> **Current release: Finzaro V4.6.18.** Tích hợp báo cáo thu – chi theo tháng vào Sổ báo cáo. Không có migration mới. Xem [`DEPLOY_V4.6.18.md`](DEPLOY_V4.6.18.md).
+
+> **Previous release: Finzaro V4.6.16.** Lịch sử nạp/rút từng quỹ, phân trang, hiển thị ngày giờ tạo giao dịch theo giờ Việt Nam. Không có migration mới. Xem [`DEPLOY_V4.6.16.md`](DEPLOY_V4.6.16.md).
 
 > **Previous release: Finzaro V4.6.15.** Lưu giao dịch liên tục, 5 mục dùng nhiều nhất và 10 gần đây. Xem [`DEPLOY_V4.6.15.md`](DEPLOY_V4.6.15.md).
 
