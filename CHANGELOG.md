@@ -1,3 +1,8 @@
+## V4.6.19 — Unified Report Ledger Build Fix
+
+- Fix TS2322: legacy monthly error boundary uses statements navigation.
+- Preserve legacy redirect and financial logic. No SQL migration.
+
 ## V4.6.18 — Unified Report Ledger (2026-12-23)
 
 - Integrate monthly cashflow into statements with two view modes and three primary tabs. Legacy monthly URL redirects. No migration.

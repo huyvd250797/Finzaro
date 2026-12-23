@@ -8,8 +8,8 @@ const read=(p)=>readFileSync(join(root,p),'utf8');
 const dirs=()=>readdirSync(join(root,'app/(dashboard)'),{withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>x.name).sort();
 
 test('V4.6.9 introduces two independent modules without altering current Supabase schema',()=>{
-  assert.equal(JSON.parse(read('package.json')).version,'4.6.18');
-  assert.match(read('lib/app-version.ts'),/APP_VERSION = "4\.6\.18"/);
+  assert.equal(JSON.parse(read('package.json')).version,'4.6.19');
+  assert.match(read('lib/app-version.ts'),/APP_VERSION = "4\.6\.19"/);
   assert.match(read('lib/app-version.ts'),/Dedicated Debts & Family Funds UX|Accounts Redeclaration Deploy Hotfix|Keyboard-Safe Forms & Family Fund Deletion|Unified Money Entry UX|Unified Report Ledger/);
   assert.deepEqual(dirs(),['accounts','categories','debts','funds','overview','portfolio','reports','settings','transactions']);
   assert.equal(readdirSync(join(root,'supabase/migrations')).filter(f=>f.endsWith('.sql')).length,38);

@@ -1,6 +1,6 @@
-# Finzaro V4.6.18 — Unified Report Ledger
+# Finzaro V4.6.19 — Unified Report Ledger Build Fix
 
-> **Current release: Finzaro V4.6.18.** Tích hợp báo cáo thu – chi theo tháng vào Sổ báo cáo. Không có migration mới. Xem [`DEPLOY_V4.6.18.md`](DEPLOY_V4.6.18.md).
+> **Current release: Finzaro V4.6.19.** Sửa TS2322 tại route báo cáo tháng cũ. Không có migration mới. Xem [`DEPLOY_V4.6.19.md`](DEPLOY_V4.6.19.md).
 
 > **Previous release: Finzaro V4.6.16.** Lịch sử nạp/rút từng quỹ, phân trang, hiển thị ngày giờ tạo giao dịch theo giờ Việt Nam. Không có migration mới. Xem [`DEPLOY_V4.6.16.md`](DEPLOY_V4.6.16.md).
 
