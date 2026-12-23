@@ -1329,3 +1329,24 @@ html[data-fin-money-privacy="hidden"] .fin-dashboard-page [data-fin-money]:not([
     font-size: max(16px, 1rem);
   }
 }
+
+/* V4.6.20 — immediate press acknowledgement, including short taps. */
+:where(button, a[href], [role="button"], [role="tab"], input[type="submit"], summary):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):not(.fin-money-key):not(.fin-sheet-handle):not([data-fin-feedback="off"]):active,
+[data-fin-pressed="true"] {
+  outline: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  outline-offset: -2px;
+  filter: brightness(.92);
+}
+.dark [data-fin-pressed="true"] { filter: brightness(1.2); }
+[data-fin-pressed="true"] { animation: fin-press-ack 180ms ease-out; }
+@keyframes fin-press-ack { from { scale: .97; } to { scale: 1; } }
+[data-fin-nav-pending="true"] {
+  background-color: var(--sidebar-accent) !important;
+  color: var(--primary) !important;
+  outline: 2px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  outline-offset: -2px;
+  cursor: progress;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-fin-pressed="true"] { animation: none !important; scale: 1 !important; }
+}

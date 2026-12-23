@@ -8,6 +8,7 @@ export function NavigationProgress() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [active, setActive] = useState(false);
+  const pendingLink = useRef<HTMLAnchorElement | null>(null);
   const navigationStartedAt = useRef<number | null>(null);
   const delayed = useRef<ReturnType<typeof setTimeout> | null>(null);
   const guard = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -16,6 +17,8 @@ export function NavigationProgress() {
     if (guard.current) clearTimeout(guard.current);
     delayed.current = null;
     guard.current = null;
+    pendingLink.current?.removeAttribute("data-fin-nav-pending");
+    pendingLink.current = null;
     setActive(false);
     navigationStartedAt.current = null;
   };
@@ -28,7 +31,10 @@ export function NavigationProgress() {
     stopRef.current();
   }, [pathname, searchParams]);
   useEffect(() => {
-    const start = () => {
+    const start = (anchor: HTMLAnchorElement) => {
+      pendingLink.current?.removeAttribute("data-fin-nav-pending");
+      pendingLink.current = anchor;
+      anchor.setAttribute("data-fin-nav-pending", "true");
       navigationStartedAt.current = performance.now();
       if (delayed.current) clearTimeout(delayed.current);
       if (guard.current) clearTimeout(guard.current);
@@ -46,15 +52,18 @@ export function NavigationProgress() {
         const next = new URL(anchor.href, window.location.href);
         if (next.origin !== window.location.origin) return;
         if (next.pathname === window.location.pathname && next.search === window.location.search) return;
-        start();
+        start(anchor);
       } catch { /* Ignore invalid or external links. */ }
     };
     const onPageShow = () => stopRef.current();
     document.addEventListener("click", onClick, true);
     window.addEventListener("pageshow", onPageShow);
+    window.addEventListener("popstate", onPageShow);
     return () => {
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("popstate", onPageShow);
+      pendingLink.current?.removeAttribute("data-fin-nav-pending");
       if (delayed.current) clearTimeout(delayed.current);
       if (guard.current) clearTimeout(guard.current);
     };

@@ -1,6 +1,9 @@
-# Finzaro V4.6.19 — Unified Report Ledger Build Fix
+# Finzaro V4.6.20 — Interaction Feedback & Responsive UX
 
-> **Current release: Finzaro V4.6.19.** Sửa TS2322 tại route báo cáo tháng cũ. Không có migration mới. Xem [`DEPLOY_V4.6.19.md`](DEPLOY_V4.6.19.md).
+> Current release: Finzaro V4.6.20. See [deployment notes](DEPLOY_V4.6.20.md). No new migration.
+
+
+> **Previous release: Finzaro V4.6.19.** Sửa TS2322 tại route báo cáo tháng cũ. Không có migration mới. Xem [`DEPLOY_V4.6.19.md`](DEPLOY_V4.6.19.md).
 
 > **Previous release: Finzaro V4.6.16.** Lịch sử nạp/rút từng quỹ, phân trang, hiển thị ngày giờ tạo giao dịch theo giờ Việt Nam. Không có migration mới. Xem [`DEPLOY_V4.6.16.md`](DEPLOY_V4.6.16.md).
 

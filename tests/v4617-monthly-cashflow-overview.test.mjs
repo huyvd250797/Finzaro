@@ -37,5 +37,5 @@ test("authenticated complete-year ledger and read-only navigation, details, rele
  const page=read("features/reports/monthly-cashflow-page.tsx");
  assert.match(page,/await requireUser\(\)/);assert.match(page,/loadLedger\(supabase, userId, \{ fromDate: bounds.from, toDate: bounds.to, fetchAll: true \}\)/);assert.match(page,/if \(error\) throw error/);assert.match(page,/details\.slice\(offset, offset \+ PAGE_SIZE\)/);assert.match(page,/<TransactionCreatedTime value=\{tx.created_at\}/);assert.doesNotMatch(page,/\.insert\(|\.update\(|\.delete\(/);
  assert.doesNotMatch(read("components/report-navigation.tsx"),/href: "\/reports\/monthly"/);assert.match(read("components/navigation-memory.tsx"),/"view", "year", "month", "page"/);
- assert.equal(JSON.parse(read("package.json")).version,"4.6.19");assert.match(read("lib/app-version.ts"),/Unified Report Ledger/);
+ assert.equal(JSON.parse(read("package.json")).version,"4.6.20");assert.match(read("lib/app-version.ts"),/Unified Report Ledger|Interaction Feedback & Responsive UX/);
 });

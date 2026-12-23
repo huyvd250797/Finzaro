@@ -1,3 +1,8 @@
+## V4.6.20 — Interaction Feedback & Responsive UX
+
+- Global press acknowledgement and immediate pending navigation highlight.
+- No database changes.
+
 ## V4.6.19 — Unified Report Ledger Build Fix
 
 - Fix TS2322: legacy monthly error boundary uses statements navigation.

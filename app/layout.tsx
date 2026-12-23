@@ -4,6 +4,7 @@ import { PwaRegister } from "@/components/pwa-register";
 import { AppSplash } from "@/components/app-splash";
 import { PerformanceVitals } from "@/components/performance-vitals";
 import { KeyboardFocusManager } from "@/components/keyboard-focus-manager";
+import { InteractionFeedback } from "@/components/interaction-feedback";
 
 export const metadata: Metadata = {
   title: { default: "Finzaro", template: "%s · Finzaro" },
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <PwaRegister />
         <PerformanceVitals />
         <KeyboardFocusManager />
+        <InteractionFeedback />
         {children}
       </body>
     </html>
