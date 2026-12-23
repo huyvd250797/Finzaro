@@ -1,3 +1,8 @@
+## V4.6.21 — Clean Interaction Feedback
+
+- Remove decorative press and pending navigation outlines; retain brightness, scale and keyboard focus.
+- No database changes.
+
 ## V4.6.20 — Interaction Feedback & Responsive UX
 
 - Global press acknowledgement and immediate pending navigation highlight.

@@ -1,6 +1,6 @@
-# Finzaro V4.6.20 — Interaction Feedback & Responsive UX
+# Finzaro V4.6.21 — Clean Interaction Feedback
 
-> Current release: Finzaro V4.6.20. See [deployment notes](DEPLOY_V4.6.20.md). No new migration.
+> Current release: Finzaro V4.6.21. See [deployment notes](DEPLOY_V4.6.21.md). No new migration.
 
 
 > **Previous release: Finzaro V4.6.19.** Sửa TS2322 tại route báo cáo tháng cũ. Không có migration mới. Xem [`DEPLOY_V4.6.19.md`](DEPLOY_V4.6.19.md).
